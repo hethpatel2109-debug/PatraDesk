@@ -1,0 +1,84 @@
+PatraDesk Research Run Log
+===========================
+Date: 2026-12-15
+Mode: Run directly in the main Claude Code session (no nested `claude -p` session)
+Target: PatraDesk — offline-first Gujarati government/administrative document drafting desktop app (pre-MVP, per README.md)
+
+Assumption noted
+----------------
+The pasted prompt contained the placeholder [TARGET_STARTUP_OR_SPACE].
+This was filled as: PatraDesk, based on README.md and CLAUDE.md in this project.
+
+What was done, step by step
+---------------------------
+1. Inspected the existing project (CLAUDE.md, README.md, folder structure).
+   Found only those two files plus empty folders at the start.
+2. Created ./research_output/ directory.
+3. Ran web searches for:
+   - Gujarati document typing / affidavit drafting software and competitors
+     (found Lekhak.app, Unikboard, DraftUnicode)
+   - Electron vs Tauri 2025 for offline desktop apps (sizes, RAM, skills needed)
+   - India offline CSC/counter software pricing (GovDocsFiller, DocuMate)
+   - Gujarati typing/formatting problems in MS Word (garbled legacy fonts,
+     half-forms not joining, repeating characters, wrong matra)
+4. Wrote evidence-labelled research files. Labels used in every file:
+   [V] = verified from a cited source, [E] = estimate/inference,
+   [A] = assumption still to validate with the founder's brother.
+
+Files created in ./research_output/
+------------------------------------
+- 01_overview_and_model.md    - Value proposition, ICP, pricing model
+- 02_market_and_competitors.md - Market, competitors, positioning, switching costs
+- 03_users_and_pain_points.md  - Workflows, verified complaints, adoption blockers
+- 04_gtm_and_distribution.md   - How users are reached, trial/pricing patterns, growth levers
+- 05_opportunities_and_risks.md - Risks (legal accuracy, shaping, layout lock-in), moats, opportunities
+- SUMMARY.md                   - Executive brief, top 5 takeaways, 7 open questions
+
+Top findings (short version)
+----------------------------
+1. Gujarat courts/government increasingly mandate Unicode, forcing legacy-font
+   typists to migrate. PatraDesk can ride that wave instead of fighting Word.
+2. Biggest adoption blocker is typing layout (Sulekh/Typewriter muscle memory),
+   proven by Unikboard existing only to avoid relearning.
+3. Gujarati correctness (half-forms, matras, fonts) is the core quality risk -
+   documented bugs exist even in Word/Google tools.
+4. Proven price anchor in this market: free trial -> about Rs. 1,999/year per PC
+   (GovDocsFiller), or free uses then paid (DocuMate).
+5. Legal accuracy is both the biggest risk and the moat: approved templates only,
+   human review mandatory, never invent legal wording (CLAUDE.md section 5).
+
+Known limitations
+-----------------
+- No published market-size (TAM) figure was found. Sizing must be built bottom-up
+  by counting typist/counter shops - do not quote a TAM number yet.
+- Competitor features/prices are from their public web pages (Dec 2026).
+- The brother's real workflow (layout, fonts, timing vs Word) is still an
+  assumption [A] until field-tested.
+- No technology stack was adopted. Electron vs Tauri is documented only as a
+  decision to make after a first prototype (CLAUDE.md section 7).
+- This log file records the main-session run. It was NOT produced by a nested
+  `claude -p` command.
+
+How to reuse this next time
+---------------------------
+A ready-to-run prompt now exists at ./research_prompt.txt (PatraDesk filled in).
+In a separate PowerShell terminal, from this project folder, run:
+
+  claude --permission-mode auto "$(Get-Content -Raw .\research_prompt.txt)" > research_log.txt 2>&1
+
+Warning: `>` overwrites research_log.txt, and a re-run would overwrite files in
+./research_output/. Rename old outputs first if you want to keep them.
+
+Key sources
+-----------
+- README.md / CLAUDE.md (this project)
+- Lekhak.app affidavit typing: https://lekhak.app/blog/affidavit-typing-service-for-legal-challenge
+- DraftUnicode: https://www.draftunicode.com/
+- Unikboard: https://gujaratifontsconverter.com/unikboard
+- GovDocsFiller pricing: https://govdocsfiller.com/for-common-services-centres/govdocsfiller-pricing-plans-csc
+- DocuMate: https://darshtech.in/csc-vle-software.html
+- Word/Gujarati issues: https://learn.microsoft.com/en-us/answers/questions/5153391/facing-issue-with-text-typed-in-a-certain-font-in
+  https://github.com/rosettatype/yrsa-rasa/issues/18
+  https://github.com/google/fonts/issues/9223
+- Electron vs Tauri: https://www.infoworld.com/article/3547072/electron-vs-tauri-which-cross-platform-framework-is-for-you.html
+  https://gethopp.app/blog/tauri-vs-electron

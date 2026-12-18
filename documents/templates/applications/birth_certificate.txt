@@ -1,0 +1,37 @@
+---
+title: Application for Birth Certificate
+description: Basic application for a birth certificate, typical for administrative desks in Gujarat.
+fields:
+  - id: applicant_name
+    label: અરજદારનું નામ (Applicant Name)
+  - id: date_of_birth
+    label: જન્મ તારીખ (Date of Birth)
+  - id: place_of_birth
+    label: જન્મનું સ્થળ (Place of Birth)
+  - id: father_name
+    label: પિતાનું નામ (Father's Name)
+  - id: mother_name
+    label: માતાનું નામ (Mother's Name)
+  - id: residential_address
+    label: સરનામું (Address)
+---
+પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[Place Name] ગ્રામ પંચાયત,
+
+વિષય: જન્મ પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું કે, મારું નામ [applicant_name] છે. મારો જન્મ [date_of_birth] ના રોજ [place_of_birth] ખાતે થયો હતો. મારા પિતાનું નામ [father_name] અને માતાનું નામ [mother_name] છે.
+
+આથી, આપ સાહેબને નમ્ર વિનંતી છે કે, મને મારો જન્મ પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+આભાર.
+
+સ્થળ: [Place Name]
+તારીખ: [Current Date]
+
+અરજદારની સહી:
+[applicant_name]
+[residential_address]

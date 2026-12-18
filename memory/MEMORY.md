@@ -1,0 +1,3 @@
+- [Blueprint](patradesk-blueprint.md) — roadmap
+- [Project Rules](project-rules-patradesk.md) — requirements
+- [Working with Founder](how-to-work-with-founder.md) — collaboration

@@ -1,0 +1,29 @@
+---
+title: General Affidavit (સોગંદનામું)
+description: A general-purpose affidavit used in Gujarat for various self-declarations.
+fields:
+  - id: declarant_name
+    label: સોગંદનામું કરનારનું નામ (Declarant's Name)
+  - id: age
+    label: ઉંમર (Age)
+  - id: occupation
+    label: વ્યવસાય (Occupation)
+  - id: address
+    label: સરનામું (Address)
+  - id: purpose
+    label: હેતુ (Purpose of Affidavit)
+---
+સોગંદનામું (Affidavit)
+
+હું નીચે સહી કરનાર, [declarant_name], ઉંમર આશરે [age] વર્ષ, વ્યવસાય [occupation], રહેવાસી [address], આથી સોગંદનામું ઉપર નીચે મુજબ જાહેર કરું છું:
+
+૧. કે, હું આ સોગંદનામું [purpose] માટે કરી રહ્યો/રહી છું.
+૨. કે, આ સોગંદનામામાં જણાવેલ વિગતો મારી જાણ અને સમજ મુજબ સાચી છે.
+
+જે બદલ મેં આ સોગંદનામું સહી કરી આપ્યું છે.
+
+સ્થળ: [Place Name]
+તારીખ: [Current Date]
+
+ડિપોનન્ટની સહી:
+([declarant_name])

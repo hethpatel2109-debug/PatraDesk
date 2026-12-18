@@ -1,0 +1,209 @@
+:root {
+    --primary-color: #2c3e50;
+    --accent-color: #3498db;
+    --bg-color: #f4f7f6;
+    --text-color: #333;
+    --border-color: #ddd;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Animations & Transitions --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+header {
+    background-color: var(--primary-color);
+    color: var(--white);
+    padding: 2rem 0;
+    text-align: center;
+    margin-bottom: 2rem;
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+h1 {
+    margin-bottom: 0.5rem;
+}
+
+.editor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.form-panel, .preview-panel {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    min-height: 600px;
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--bg-color);
+    padding-bottom: 0.5rem;
+}
+
+#template-selector-container {
+    margin-bottom: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+select, input, textarea {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+select:focus, input:focus, textarea:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.form-group {
+    margin-bottom: 1.2rem;
+    animation: fadeIn 0.5s ease-out forwards;
+    opacity: 0;
+}
+
+.btn-primary {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    animation: pulse 2s infinite;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+    transform: scale(1.05);
+}
+
+.btn-primary:active {
+    transform: scale(0.95);
+}
+
+/* Secondary action buttons */
+#template-selector-container + button,
+.preview-header button:not(.btn-primary) {
+    /* targeted styling handled inline via JS for simplicity */
+}
+
+/* Document Paper Styling */
+.document-paper {
+    background: white;
+    width: 100%;
+    min-height: 500px;
+    padding: 40px;
+    border: 1px solid #eee;
+    box-shadow: 0 0 5px rgba(0,0,0,0.05), 0 0 0 0 rgba(52, 152, 219, 0);
+    white-space: pre-wrap;
+    font-family: 'Shruti', 'Gujarati Sangam MN', sans-serif;
+    font-size: 1.1rem;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+    animation: fadeIn 0.8s ease-out forwards;
+}
+
+/* Hover effect on paper */
+.preview-panel:hover .document-paper {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.empty-preview {
+    color: #999;
+    text-align: center;
+    margin-top: 100px;
+    font-style: italic;
+}
+
+footer {
+    margin-top: 3rem;
+    padding: 2rem 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #777;
+    animation: fadeIn 1s ease-out forwards;
+}
+
+/* Print Styles */
+@media print {
+    header, .form-panel, footer, .preview-header {
+        display: none;
+    }
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+    }
+    .editor-grid {
+        display: block;
+    }
+    .preview-panel {
+        box-shadow: none;
+        padding: 0;
+    }
+    .document-paper {
+        border: none;
+        padding: 0;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .editor-grid {
+        grid-template-columns: 1fr;
+    }
+}

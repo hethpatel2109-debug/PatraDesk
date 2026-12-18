@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PatraDesk - Gujarati Document Drafter</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <h1>પત્રડેસ્ક (PatraDesk)</h1>
+            <p>ગુજરાતી વહીવટી દસ્તાવેજ ડ્રાફ્ટિંગ સોફ્ટવેર</p>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="showSection('drafting')">દસ્તાવેજ બનાવો (Draft)</button>
+        <button class="nav-tab" onclick="showSection('mydrafts')">મારા દસ્તાવેજો (My Drafts)</button>
+    </nav>
+
+    <!-- Drafting Section -->
+    <section id="drafting-section" class="app-section active">
+        <div class="container">
+            <section class="editor-grid">
+                <!-- Left Side: Form Inputs -->
+                <div class="form-panel">
+                    <h2>માહિતી ભરો (Fill Information)</h2>
+                    <div id="template-selector-container">
+                        <label for="template-select">દસ્તાવેજનો પ્રકાર પસંદ કરો:</label>
+                        <select id="template-select">
+                            <option value="">-- પસંદ કરો --</option>
+                            <option value="general_affidavit">સામાન્ય સોગંદનામું (General Affidavit)</option>
+                            <option value="birth_certificate">જન્મ પ્રમાણપત્ર અરજી (Birth Certificate App)</option>
+                        </select>
+                    </div>
+                    <hr>
+                    <form id="draft-form">
+                        <div id="form-fields">
+                            <p class="placeholder-text">કૃપા કરીને ઉપરથી એક નમૂનો પસંદ કરો.</p>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button type="button" id="btn-save-draft" class="btn-primary"
+                                style="background-color:#2ecc71; margin-right:0.5rem;">સેવ કરો (Save Draft)</button>
+                            <button type="button" id="btn-load-draft" class="btn-primary"
+                                style="background-color:#9b59b6;">લોડ કરો (Load Draft)</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Side: Live Preview -->
+                <div class="preview-panel">
+                    <div class="preview-header">
+                        <h2>પ્રિવ્યુ (Preview)</h2>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button type="button" id="btn-download" class="btn-primary"
+                                style="background-color:#e67e22; margin-right:0.5rem;">ડાઉનલોડ (.txt)</button>
+                            <button id="print-btn" class="btn-primary">પ્રિન્ટ / PDF</button>
+                        </div>
+                    </div>
+                    <div id="document-preview" class="document-paper">
+                        <div class="empty-preview">દસ્તાવેજ અહીં દેખાશે</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+
+    <!-- My Drafts Section -->
+    <section id="mydrafts-section" class="app-section" style="display:none;">
+        <div class="container">
+            <h2>મારા સેવ કરેલા દસ્તાવેજો (My Drafts)</h2>
+            <div id="drafts-list">
+                <p class="empty-state">આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.</p>
+            </div>
+            <button class="btn-primary" onclick="showSection('drafting')">પાછા જાઓ (Back to Drafting)</button>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 PatraDesk - Offline-First Administrative Tool</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>
