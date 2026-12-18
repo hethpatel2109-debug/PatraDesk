@@ -200,7 +200,9 @@ function updatePreview() {
     activeTemplate.fields.forEach(field => {
         const input = document.getElementById(`input-${field.id}`);
         const value = (input && input.value) ? input.value : `[${field.label}]`;
-        content = content.replace(new RegExp(`\\[${field.id}\\]`, 'g'), value);
+        // Escape special characters for regex and match literal [id]
+        const escapedId = field.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        content = content.replace(new RegExp('\\[' + escapedId + '\\]', 'g'), value);
     });
 
     content = content.replace(/\[date\]/g, today);
@@ -311,24 +313,42 @@ function renderDraftsList() {
         return;
     }
 
-    let html = '<div class="drafts-grid">';
     drafts.forEach((draft) => {
         const dateStr = new Date(draft.createdAt).toLocaleString('gu-IN');
-        html += `
-            <div class="draft-card" data-id="${draft.id}">
-                <div class="draft-card-info">
-                    <h3>${draft.title}</h3>
-                    <p>તારીખ: ${dateStr}</p>
-                </div>
-                <div class="draft-card-actions">
-                    <button class="btn-edit">સુધારો (Edit)</button>
-                    <button class="btn-delete">ઢોલાડો (Delete)</button>
-                </div>
-            </div>
-        `;
+        const card = document.createElement('div');
+        card.className = 'draft-card';
+        card.dataset.id = draft.id;
+
+        const info = document.createElement('div');
+        info.className = 'draft-card-info';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = draft.title;
+
+        const p = document.createElement('p');
+        p.textContent = `તારીખ: ${dateStr}`;
+
+        info.appendChild(h3);
+        info.appendChild(p);
+
+        const actions = document.createElement('div');
+        actions.className = 'draft-card-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-edit';
+        editBtn.textContent = 'સુધારો (Edit)';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.textContent = 'ઢોલાડો (Delete)';
+
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        card.appendChild(info);
+        card.appendChild(actions);
+        container.appendChild(card);
     });
-    html += '</div>';
-    container.innerHTML = html;
 
     // Attach edit listeners
     container.querySelectorAll('.btn-edit').forEach((btn) => {
@@ -352,95 +372,5 @@ function renderDraftsList() {
 }
 
 // --- Initialize ---
-if (templateSelect) {
-    templateSelect.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (!val) {
-            formFields.innerHTML = '<p class="placeholder-text">કૃપા કરીને ઉપરથી એક નમૂનો પસંદ કરો.</p>';
-            docPreview.innerHTML = '<div class="empty-preview">દસ્તાવેજ અહીં દેખાશે</div>';
-            activeTemplate = null;
-            return;
-        }
+// Listeners are already registered above.
 
-        activeTemplate = templates[val];
-        renderForm(activeTemplate);
-        updatePreview();
-    });
-}
-
-if (printBtn) {
-    printBtn.addEventListener('click', () => {
-        if (!activeTemplate) {
-            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-            return;
-        }
-        window.print();
-    });
-}
-
-if (btnDownload) {
-    btnDownload.addEventListener('click', () => {
-        if (!activeTemplate) {
-            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-            return;
-        }
-        const content = docPreview.textContent;
-        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${activeTemplate.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    });
-}
-
-if (btnSaveDraft) {
-    btnSaveDraft.addEventListener('click', () => {
-        if (!activeTemplate) {
-            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-            return;
-        }
-
-        const fields = {};
-        activeTemplate.fields.forEach(field => {
-            const input = document.getElementById(`input-${field.id}`);
-            fields[field.id] = input ? input.value : '';
-        });
-
-        const draft = {
-            id: Date.now().toString(),
-            templateId: activeTemplate.id,
-            title: activeTemplate.title,
-            fields: fields,
-            createdAt: new Date().toISOString()
-        };
-
-        addDraft(draft);
-        alert('દસ્તાવેજ સેવ થઈ ગયો છે!');
-    });
-}
-
-if (btnLoadDraft) {
-    btnLoadDraft.addEventListener('click', () => {
-        const drafts = getDrafts();
-        if (drafts.length === 0) {
-            alert('આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.');
-            return;
-        }
-
-        const list = drafts.map((d, i) => `${i + 1}. ${d.title} (${new Date(d.createdAt).toLocaleDateString('gu-IN')})`).join('\n');
-        const choice = prompt('સેવ કરેલા દસ્તાવેજ:\n\n' + list + '\n\nદસ્તાવેજ નંબર દાખલ કરો:');
-
-        if (choice === null) return;
-        const idx = parseInt(choice, 10) - 1;
-        if (isNaN(idx) || idx < 0 || idx >= drafts.length) {
-            alert('અમારો નંબર પસંદ કરો.');
-            return;
-        }
-
-        loadDraft(drafts[idx]);
-    });
-}
