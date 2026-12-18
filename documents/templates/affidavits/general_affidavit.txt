@@ -12,6 +12,8 @@ fields:
     label: સરનામું (Address)
   - id: purpose
     label: હેતુ (Purpose of Affidavit)
+  - id: place
+    label: સ્થળ (Place)
 ---
 સોગંદનામું (Affidavit)
 
@@ -22,8 +24,8 @@ fields:
 
 જે બદલ મેં આ સોગંદનામું સહી કરી આપ્યું છે.
 
-સ્થળ: [Place Name]
-તારીખ: [Current Date]
+સ્થળ: [place]
+તારીખ: [date]
 
 ડિપોનન્ટની સહી:
 ([declarant_name])

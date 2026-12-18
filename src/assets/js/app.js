@@ -108,7 +108,8 @@ function showSection(sectionId) {
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
 
     document.getElementById(sectionId + '-section').style.display = 'block';
-    document.querySelector(`button[onclick="showSection('${sectionId}')"]`).classList.add('active');
+    const navBtn = document.querySelector(`button[onclick="showSection('${sectionId}')"]`);
+    if (navBtn) navBtn.classList.add('active');
 
     if (sectionId === 'mydrafts') {
         renderDraftsList();
@@ -124,21 +125,26 @@ const templateSelect = document.getElementById('template-select');
 const formFields = document.getElementById('form-fields');
 const docPreview = document.getElementById('document-preview');
 const printBtn = document.getElementById('print-btn');
+const btnDownload = document.getElementById('btn-download');
+const btnSaveDraft = document.getElementById('btn-save-draft');
+const btnLoadDraft = document.getElementById('btn-load-draft');
 
 // --- Template Selection ---
-templateSelect.addEventListener('change', (e) => {
-    const val = e.target.value;
-    if (!val) {
-        formFields.innerHTML = '<p class="placeholder-text">કૃપા કરીને ઉપરથી એક નમૂનો પસંદ કરો.</p>';
-        docPreview.innerHTML = '<div class="empty-preview">દસ્તાવેજ અહીં દેખાશે</div>';
-        activeTemplate = null;
-        return;
-    }
+if (templateSelect) {
+    templateSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) {
+            formFields.innerHTML = '<p class="placeholder-text">કૃપા કરીને ઉપરથી એક નમૂનો પસંદ કરો.</p>';
+            docPreview.innerHTML = '<div class="empty-preview">દસ્તાવેજ અહીં દેખાશે</div>';
+            activeTemplate = null;
+            return;
+        }
 
-    activeTemplate = templates[val];
-    renderForm(activeTemplate);
-    updatePreview();
-});
+        activeTemplate = templates[val];
+        renderForm(activeTemplate);
+        updatePreview();
+    });
+}
 
 // --- Render Form Fields ---
 function renderForm(templateData) {
@@ -210,81 +216,86 @@ function updatePreview() {
 }
 
 // --- Print ---
-printBtn.addEventListener('click', () => {
-    if (!activeTemplate) {
-        alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-        return;
-    }
-    window.print();
-});
+if (printBtn) {
+    printBtn.addEventListener('click', () => {
+        if (!activeTemplate) {
+            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
+            return;
+        }
+        window.print();
+    });
+}
 
 // --- Download .txt ---
-const btnDownload = document.getElementById('btn-download');
-btnDownload.addEventListener('click', () => {
-    if (!activeTemplate) {
-        alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-        return;
-    }
+if (btnDownload) {
+    btnDownload.addEventListener('click', () => {
+        if (!activeTemplate) {
+            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
+            return;
+        }
 
-    const content = docPreview.textContent;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeTemplate.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-});
+        const content = docPreview.textContent;
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${activeTemplate.title.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+}
 
 // --- Save Draft button ---
-const btnSaveDraft = document.getElementById('btn-save-draft');
-btnSaveDraft.addEventListener('click', () => {
-    if (!activeTemplate) {
-        alert('પહેલા દસ્તાવેજ પસંદ કરો!');
-        return;
-    }
+if (btnSaveDraft) {
+    btnSaveDraft.addEventListener('click', () => {
+        if (!activeTemplate) {
+            alert('પહેલા દસ્તાવેજ પસંદ કરો!');
+            return;
+        }
 
-    const fields = {};
-    activeTemplate.fields.forEach(field => {
-        const input = document.getElementById(`input-${field.id}`);
-        fields[field.id] = input ? input.value : '';
+        const fields = {};
+        activeTemplate.fields.forEach(field => {
+            const input = document.getElementById(`input-${field.id}`);
+            fields[field.id] = input ? input.value : '';
+        });
+
+        const draft = {
+            id: Date.now().toString(),
+            templateId: activeTemplate.id,
+            title: activeTemplate.title,
+            fields: fields,
+            createdAt: new Date().toISOString()
+        };
+
+        addDraft(draft);
+        alert('દસ્તાવેજ સેવ થઈ ગયો છે!');
     });
-
-    const draft = {
-        id: Date.now().toString(),
-        templateId: activeTemplate.id,
-        title: activeTemplate.title,
-        fields: fields,
-        createdAt: new Date().toISOString()
-    };
-
-    addDraft(draft);
-    alert('દસ્તાવેજ સેવ થઈ ગયો છે!');
-});
+}
 
 // --- Load Draft button ---
-const btnLoadDraft = document.getElementById('btn-load-draft');
-btnLoadDraft.addEventListener('click', () => {
-    const drafts = getDrafts();
-    if (drafts.length === 0) {
-        alert('આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.');
-        return;
-    }
+if (btnLoadDraft) {
+    btnLoadDraft.addEventListener('click', () => {
+        const drafts = getDrafts();
+        if (drafts.length === 0) {
+            alert('આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.');
+            return;
+        }
 
-    const list = drafts.map((d, i) => `${i + 1}. ${d.title} (${new Date(d.createdAt).toLocaleDateString('gu-IN')})`).join('\n');
-    const choice = prompt('સેવ કરેલા દસ્તાવેજ:\n\n' + list + '\n\nદસ્તાવેજ નંબર દાખલ કરો:');
+        const list = drafts.map((d, i) => `${i + 1}. ${d.title} (${new Date(d.createdAt).toLocaleDateString('gu-IN')})`).join('\n');
+        const choice = prompt('સેવ કરેલા દસ્તાવેજ:\n\n' + list + '\n\nદસ્તાવેજ નંબર દાખલ કરો:');
 
-    if (choice === null) return;
-    const idx = parseInt(choice, 10) - 1;
-    if (isNaN(idx) || idx < 0 || idx >= drafts.length) {
-        alert('અમારો નંબર પસંદ કરો.');
-        return;
-    }
+        if (choice === null) return;
+        const idx = parseInt(choice, 10) - 1;
+        if (isNaN(idx) || idx < 0 || idx >= drafts.length) {
+            alert('અમારો નંબર પસંદ કરો.');
+            return;
+        }
 
-    loadDraft(drafts[idx]);
-});
+        loadDraft(drafts[idx]);
+    });
+}
 
 function loadDraft(draft) {
     // Select matching template
@@ -312,6 +323,11 @@ function renderDraftsList() {
         container.innerHTML = '<p class="empty-state">આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.</p>';
         return;
     }
+
+    container.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'drafts-grid';
+    container.appendChild(grid);
 
     drafts.forEach((draft) => {
         const dateStr = new Date(draft.createdAt).toLocaleString('gu-IN');
@@ -347,7 +363,7 @@ function renderDraftsList() {
 
         card.appendChild(info);
         card.appendChild(actions);
-        container.appendChild(card);
+        grid.appendChild(card);
     });
 
     // Attach edit listeners
@@ -372,5 +388,4 @@ function renderDraftsList() {
 }
 
 // --- Initialize ---
-// Listeners are already registered above.
-
+// Listeners are registered in the blocks above with safe checks.

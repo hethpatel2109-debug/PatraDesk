@@ -14,10 +14,12 @@ fields:
     label: માતાનું નામ (Mother's Name)
   - id: residential_address
     label: સરનામું (Address)
+  - id: gram_panchayat
+    label: ગ્રામ પંચાયતનું નામ (Gram Panchayat Name)
 ---
 પ્રતિ,
 તલાટી કમ મંત્રી સાહેબ,
-[Place Name] ગ્રામ પંચાયત,
+[gram_panchayat] ગ્રામ પંચાયત,
 
 વિષય: જન્મ પ્રમાણપત્ર મેળવવા બાબત.
 
@@ -29,8 +31,8 @@ fields:
 
 આભાર.
 
-સ્થળ: [Place Name]
-તારીખ: [Current Date]
+સ્થળ: [gram_panchayat]
+તારીખ: [date]
 
 અરજદારની સહી:
 [applicant_name]
