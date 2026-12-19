@@ -93,7 +93,11 @@
             <div id="drafts-list">
                 <p class="empty-state">આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.</p>
             </div>
-            <button class="btn-primary" onclick="showSection('drafting')">પાછા જાઓ (Back to Drafting)</button>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn-primary" onclick="showSection('drafting')">પાછા જાઓ (Back to Drafting)</button>
+                <button id="btn-export-json" class="btn-primary" style="background-color:#f39c12;">બૅકઅપ કરો (Export Backup)</button>
+                <button id="btn-clear-all" class="btn-danger">તમામ ઢોલાડો (Clear All)</button>
+            </div>
         </div>
     </section>
 

@@ -6,12 +6,19 @@
 
 // --- Storage Keys ---
 const STORAGE_KEY = 'patradesk_drafts';
+const SETTINGS_KEY = 'patradesk_settings';
 
 // --- Review Gate State ---
 let isReviewed = false;
 
-// --- Auto-save State ---
+// --- App State ---
 let currentDraftId = null; // Track the current draft being edited to avoid duplicates
+let settings = {
+    lastUsedTemplate: '',
+    lastUsedFields: {},
+    exportFolder: '',
+    uiLanguage: 'gu' // Gujarati-first
+};
 
 // --- Template Approval Metadata ---
 // Every template must carry an approval stamp (who approved it and when).
@@ -57,6 +64,12 @@ function addDraft(draft) {
     drafts.unshift(draft);
     saveDrafts(drafts);
     console.log('[Storage] addDraft: added draft', draft.id, 'total:', drafts.length);
+
+    // Update settings with last used template and fields
+    settings.lastUsedTemplate = draft.templateId;
+    settings.lastUsedFields = draft.fields;
+    saveSettings();
+
     return drafts;
 }
 
@@ -73,11 +86,47 @@ function updateDraft(id, updatedFields) {
     return drafts;
 }
 
+// --- Settings ---
+function getSettings() {
+    try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        const saved = raw ? JSON.parse(raw) : {};
+        settings = { ...settings, ...saved };
+        return settings;
+    } catch (e) {
+        console.error('[Storage] Failed to read settings', e);
+        return settings;
+    }
+}
+
+function saveSettings() {
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        console.log('[Storage] saveSettings: saved');
+    } catch (e) {
+        console.error('[Storage] Failed to save settings', e);
+    }
+}
+
+// --- Initialize Settings on load ---
+getSettings();
+
 function deleteDraft(id) {
     const drafts = getDrafts().filter(d => d.id !== id);
     saveDrafts(drafts);
     console.log('[Storage] deleteDraft: deleted', id, 'remaining:', drafts.length);
     return drafts;
+}
+
+function clearAllDrafts() {
+    const drafts = getDrafts();
+    if (drafts.length === 0) {
+        alert('આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.');
+        return { success: false, count: 0 };
+    }
+    saveDrafts([]);
+    console.log('[Storage] clearAllDrafts: cleared', drafts.length, 'drafts');
+    return { success: true, count: drafts.length };
 }
 
 // --- Templates ---
@@ -706,10 +755,67 @@ function downloadDocx() {
     URL.revokeObjectURL(url);
 }
 
-// --- Wire up DOCX download button ---
-if (document.getElementById('btn-download-docx')) {
-    document.getElementById('btn-download-docx').addEventListener('click', downloadDocx);
+// --- Export Drafts to JSON ---
+function exportDraftsToJson() {
+    const drafts = getDrafts();
+    if (drafts.length === 0) {
+        alert('કોઈ સેવ કરેલા દસ્તાવેજ નથી. પહેલા કોઈ દસ્તાવેજ સેવ કરો.');
+        return;
+    }
+
+    const exportData = {
+        exportedAt: new Date().toISOString(),
+        appName: 'PatraDesk',
+        version: '1.0',
+        count: drafts.length,
+        drafts: drafts
+    };
+
+    const jsonStr = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.download = `patradesk-drafts-backup_${timestamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// --- Wire up export buttons ---
+// The DOCX button must be wired here: updateReviewGate() only enables/disables
+// it, it never attaches a click handler.
+const btnDocx = document.getElementById('btn-download-docx');
+if (btnDocx) {
+    btnDocx.addEventListener('click', downloadDocx);
+}
+
+const btnExport = document.getElementById('btn-export-json');
+if (btnExport) {
+    btnExport.addEventListener('click', exportDraftsToJson);
+}
+
+// --- Wire up Clear All Drafts button ---
+const btnClearAll = document.getElementById('btn-clear-all');
+if (btnClearAll) {
+    btnClearAll.addEventListener('click', () => {
+        const drafts = getDrafts();
+        if (drafts.length === 0) {
+            alert('આકા કોઈ સેવ કરેલા દસ્તાવેજ નથી.');
+            return;
+        }
+        if (confirm(`તમામ ${drafts.length} સેવ કરેલા દસ્તાવેજો ઢોલાવવા માંગો છો? આ ક્રિયા પાછી લઈ શકાશે નહીં.`)) {
+            const result = clearAllDrafts();
+            if (result.success) {
+                alert(`${result.count} દસ્તાવેજો ઢોલાવી ગયા છે.`);
+                renderDraftsList();
+            }
+        }
+    });
 }
 
 // --- Initialize ---
-// Listeners are registered in the blocks above with safe checks.
+renderDraftsList();
+updateReviewGate();
