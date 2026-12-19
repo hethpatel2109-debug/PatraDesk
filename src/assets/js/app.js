@@ -239,18 +239,26 @@ const templates = {
         title: "સામાન્ય સોગંદનામું (General Affidavit)",
         fields: [
             { id: "declarant_name", label: "સોગંદનામું કરનારનું નામ", placeholder: "તમારું આખું નામ" },
+            { id: "father_name", label: "પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "husband_name", label: "પતિનું નામ (જો હોય)", placeholder: "પતિનું નામ" },
             { id: "age", label: "ઉંમર", placeholder: "વર્ષમાં" },
             { id: "occupation", label: "વ્યવસાય", placeholder: "દા.ત. નોકરી, ખેતી" },
             { id: "address", label: "સરનામું", placeholder: "રહેઠાણનું પૂરું સરનામું" },
+            { id: "village", label: "ગામ/મોહલું", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો/પંચાયત", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લુ", placeholder: "જિલ્લાનું નામ" },
             { id: "purpose", label: "હેતુ (સોગંદનામું શા માટે છે?)", placeholder: "દા.ત. નવું રેશન કાર્ડ મેળવવા" },
-            { id: "place", label: "સ્થળ", placeholder: "ગામ/શહેરનું નામ" }
+            { id: "place", label: "સ્થળ", placeholder: "ગામ/શહેરનું નામ" },
+            { id: "stamp_no", label: "સ્ટેમ્પ પેપર નંબર", placeholder: "સ્ટેમ્પ પેપર નંબર" }
         ],
         template: `સોગંદનામું (Affidavit)
 
-હું નીચે સહી કરનાર, [declarant_name], ઉંમર આશરે [age] વર્ષ, વ્યવસાય [occupation], રહેવાસી [address], આથી સોગંદનામું ઉપર નીચે મુજબ જાહેર કરું છું:
+હું નીચે સહી કરનાર, [declarant_name], પિતા/પતિ: [father_name] [husband_name], ઉંમર આશરે [age] વર્ષ, વ્યવસાય [occupation], રહેવાસી [address], ગામ/મોહલું: [village], તાલુકો/પંચાયત: [taluka], જિલ્લુ: [district], આથી સોગંદનામું ઉપર નીચે મુજબ જાહેર કરું છું:
 
 ૧. કે, હું આ સોગંદનામું [purpose] માટે કરી રહ્યો/રહી છું.
 ૨. કે, આ સોગંદનામામાં જણાવેલ વિગતો મારી જાણ અને સમજ મુજબ સાચી છે.
+
+મેં આ સોગંદનામું સ્થળ [place] તારીખ [date] ના રોજ સહી કરી આપ્યું છે. આ સાચું છે એવી સત્યતા નિરંતર રીતે કરું છું.
 
 જે બદલ મેં આ સોગંદનામું સહી કરી આપ્યું છે.
 
@@ -258,18 +266,27 @@ const templates = {
 તારીખ: [date]
 
 ડિપોનન્ટની સહી:
-([declarant_name])`
+([declarant_name])
+
+સ્ટેમ્પ પેપર નંબર: [stamp_no]`
     },
     birth_certificate: {
         id: 'birth_certificate',
         title: "જન્મ પ્રમાણપત્ર અરજી (Birth Certificate Application)",
         fields: [
             { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "child_name", label: "બાળકનું નામ", placeholder: "બાળકનું પૂરું નામ (જો હોય)" },
             { id: "date_of_birth", label: "જન્મ તારીખ", placeholder: "DD/MM/YYYY" },
             { id: "place_of_birth", label: "જન્મનું સ્થળ", placeholder: "ગામ/હોસ્પિટલનું નામ" },
             { id: "father_name", label: "પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "father_age", label: "પિતાની ઉંમર", placeholder: "વર્ષમાં" },
             { id: "mother_name", label: "માતાનું નામ", placeholder: "માતાનું નામ" },
+            { id: "mother_age", label: "માતાની ઉંમર", placeholder: "વર્ષમાં" },
             { id: "residential_address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "informant_name", label: "જાણકારી આપનારનું નામ", placeholder: "જાણકારી આપનારનું નામ" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "supporting_docs", label: "સમર્થિત દસ્તાવેજો", placeholder: "હોસ્પિટલ પ્રમણપત્ર, રેશન કાર્ડ, આધાર કાર્ડ વગેરે" },
+            { id: "delivery_method", label: "પ્રમણપત્ર મળવાની રીત", placeholder: "હસ્તગત/પોસ્ટ વગેરે" },
             { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામનું નામ" }
         ],
         template: `પ્રતિ,
@@ -280,14 +297,19 @@ const templates = {
 
 માનનીય સાહેબ,
 
-સવિનય જણાવવાનું કે, મારું નામ [applicant_name] છે. મારો જન્મ [date_of_birth] ના રોજ [place_of_birth] ખાતે થયો હતો. મારા પિતાનું નામ [father_name] અને માતાનું નામ [mother_name] છે.
+સવિનય જણાવવાનું કે, મારું નામ [applicant_name] છે. મારું બાળકનું નામ [child_name] છે. મારો જન્મ [date_of_birth] ના રોજ [place_of_birth] ખાતે થયો હતો. મારા પિતાનું નામ [father_name] (ઉંમર [father_age] વર્ષ) અને માતાનું નામ [mother_name] (ઉંમર [mother_age] વર્ષ) છે.
+
+જાણકારી આપનાર: [informant_name]
 
 આથી, આપ સાહેબને નમ્ર વિનંતી છે કે, મને મારો જન્મ પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સમર્થિત દસ્તાવેજો: [supporting_docs]
+પ્રમણપત્ર મળવાની રીત: [delivery_method]
 
 આભાર.
 
 સ્થળ: [gram_panchayat]
-તારીખ: [date]
+તારીખ: [application_date]
 
 અરજદારની સહી:
 [applicant_name]
