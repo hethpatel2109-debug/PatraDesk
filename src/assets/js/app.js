@@ -20,6 +20,109 @@ let settings = {
     uiLanguage: 'gu' // Gujarati-first
 };
 
+// --- Language / Transliteration State ---
+let inputLanguage = 'gu'; // 'gu' = Gujarati (direct), 'en' = English→Gujarati, 'hinglish' = Hinglish→Gujarati
+
+// English → Gujarati phonetic transliteration map (character-level)
+// Covers common vowel signs and consonants used in Gujarati government forms.
+const enToGuMap = {
+    // Independent vowels
+    'a': 'અ', 'aa': 'આ', 'i': 'ઇ', 'ii': 'ઈ', 'u': 'ઉ', 'uu': 'ઊ',
+    'e': 'એ', 'ai': 'ઐ', 'o': 'ઓ', 'au': 'ઔ',
+    // Consonants
+    'k': 'ક', 'kh': 'ખ', 'g': 'ગ', 'gh': 'ઘ', 'ng': 'ઙ',
+    'c': 'ચ', 'ch': 'છ', 'j': 'જ', 'jh': 'ઝ', 'nj': 'ઞ',
+    't': 'ટ', 'th': 'ઠ', 'd': 'ડ', 'dh': 'ઢ', 'n': 'ણ',
+    't': 'ત', 'th': 'થ', 'd': 'દ', 'dh': 'ધ', 'n': 'ન',
+    'p': 'પ', 'ph': 'ફ', 'b': 'બ', 'bh': 'ભ', 'm': 'મ',
+    'y': 'ય', 'r': 'ર', 'l': 'લ', 'v': 'વ', 'w': 'વ',
+    'sh': 'શ', 'ṣ': 'ષ', 's': 'સ', 'h': 'હ',
+    'kṣ': 'ક્ષ', 'jñ': 'જ્ઞ',
+    // Virama (halant) and vowel signs
+    'a': '', 'aa': 'ા', 'i': 'િ', 'ii': 'ી', 'u': 'ુ', 'uu': 'ૂ',
+    'e': 'ે', 'ai': 'ૈ', 'o': 'ો', 'au': 'ૌ',
+    // Anusvara / visarga
+    'm̐': 'ં', 'aḥ': 'ઃ',
+    // Digits
+    '0': '૦', '1': '૧', '2': '૨', '3': '૩', '4': '૪', '5': '૫',
+    '6': '૬', '7': '૭', '8': '૮', '9': '૯',
+    // Punctuation
+    '.': '.', ',': ',', ' ': ' ', '-': '-', "'": "'", '"': '"',
+    '\n': '\n', '\t': ' '
+};
+
+// Common English-to-Gujarati word mappings for government forms
+const enToGuWords = {
+    'name': 'નામ', 'age': 'ઉંમર', 'address': 'સરનામું', 'date': 'તારીખ',
+    'place': 'સ્થળ', 'father': 'પિતા', 'mother': 'માતા', 'son': 'પુત્ર',
+    'daughter': 'પુત્રી', 'husband': 'સ્વામી', 'wife': 'પત્ની',
+    'occupation': 'વ્યવસાય', 'purpose': 'હેતુ', 'residence': 'રહેઠાણ',
+    'village': 'ગામ', 'city': 'શહેર', 'district': 'જિલ્લો', 'state': 'રાજ્ય',
+    'application': 'અરજી', 'certificate': 'પ્રમાણપત્ર', 'birth': 'જન્મ',
+    'death': 'મૃત્યુ', 'marriage': 'લગ્ન', 'affidavit': 'સોગંદનામું',
+    'declarant': 'સોગંદક', 'resident': 'રહેવાસી', 'signature': 'સહી',
+    'today': 'આજ', 'residential': 'રહેણાંક', 'gram': 'ગ્રામ',
+    'panchayat': 'પંચાયત', 'talati': 'તલાટી', 'mantri': 'મંત્રી'
+};
+
+// Common Hinglish → Gujarati word/phoneme mappings
+const hinglishToGuMap = {
+    'namaste': 'નમસ્તે', 'namaskar': 'નમસ્કાર', 'aap': 'આપ', 'hum': 'અમે',
+    'mai': 'હું', 'tum': 'તમે', 'yah': 'આ', 'woh': 'તે',
+    'mera': 'મારો', 'meri': 'મારી', 'mere': 'મારા',
+    'naam': 'નામ', 'pita': 'પિતા', 'mata': 'માતા',
+    'putra': 'પુત્ર', 'patni': 'પત્ની', 'swami': 'સ્વામી',
+    'gram': 'ગ્રામ', 'shahar': 'શહેર', 'jila': 'જિલ્લો',
+    'rajya': 'રાજ્ય', 'tarikh': 'તારીખ', 'sthal': 'સ્થળ',
+    'vyavasay': 'વ્યવસाय', 'hetu': 'હેતુ', 'rahathan': 'રહેઠાણ',
+    'janm': 'જન્મ', 'pramanpatra': 'પ્રમાણપત्र', 'arji': 'અરજી',
+    'sogandnama': 'સોગંદનામું', 'sahī': 'સહી', 'aaj': 'આજ',
+    'talati': 'તલાટી', 'gram panchayat': 'ગ્રામ પંચાયત'
+};
+
+/**
+ * Transliterate text to Gujarati based on the selected input language.
+ * mode: 'gu' (direct, no change), 'en' (English→Gujarati), 'hinglish' (Hinglish→Gujarati)
+ */
+function transliterateToGujarati(text, mode) {
+    if (mode === 'gu') return text;
+    if (!text) return text;
+
+    const map = mode === 'en' ? enToGuMap : hinglishToGuMap;
+    const wordMap = mode === 'en' ? enToGuWords : hinglishToGuMap;
+
+    let result = text.toLowerCase();
+
+    // First, replace whole words from the word map (longest first to avoid partial matches)
+    const wordKeys = Object.keys(wordMap).sort((a, b) => b.length - a.length);
+    for (const key of wordKeys) {
+        const regex = new RegExp('\\b' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        result = result.replace(regex, wordMap[key]);
+    }
+
+    // Then character-by-character phonetic transliteration (longest keys first)
+    const keys = Object.keys(map).sort((a, b) => b.length - a.length);
+    let i = 0;
+    let out = '';
+    while (i < result.length) {
+        let matched = false;
+        for (const key of keys) {
+            if (result.startsWith(key, i)) {
+                out += map[key];
+                i += key.length;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            out += result[i];
+            i++;
+        }
+    }
+
+    return out;
+}
+
 // --- Template Approval Metadata ---
 // Every template must carry an approval stamp (who approved it and when).
 // Templates without approval are hidden from the library (governance rule).
@@ -218,6 +321,20 @@ const printBtn = document.getElementById('print-btn');
 const btnDownload = document.getElementById('btn-download');
 const btnSaveDraft = document.getElementById('btn-save-draft');
 const btnLoadDraft = document.getElementById('btn-load-draft');
+const languageSelect = document.getElementById('language-select');
+
+// --- Language Selection ---
+if (languageSelect) {
+    languageSelect.addEventListener('change', (e) => {
+        inputLanguage = e.target.value;
+        console.log('Input language set to:', inputLanguage);
+        // Re-render the form so inputs use the new transliteration mode
+        if (activeTemplate) {
+            renderForm(activeTemplate);
+            updatePreview();
+        }
+    });
+}
 
 // --- Template Selection ---
 if (templateSelect) {
@@ -265,8 +382,15 @@ function renderForm(templateData) {
         input.dataset.fieldId = field.id;
 
         // Auto-save + live preview as user types
-        input.addEventListener('input', () => {
+        input.addEventListener('input', function () {
             console.log('Attached listener to:', field.id);
+            // Transliterate English/Hinglish input to Gujarati if a transliteration mode is active
+            if (inputLanguage !== 'gu' && input.value) {
+                const transliterated = transliterateToGujarati(input.value, inputLanguage);
+                if (transliterated !== input.value) {
+                    input.value = transliterated;
+                }
+            }
             updatePreview();
             scheduleAutoSave();
         });
