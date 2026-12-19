@@ -49,9 +49,10 @@ app.on('window-all-closed', () => {
 ipcMain.handle('save-file', async (event, content, filename) => {
   try {
     const result = await dialog.showSaveDialog(mainWindow, {
-      defaultPath: filename || 'draft.html',
+      defaultPath: filename || 'draft.txt',
       title: 'Save draft as file',
       filters: [
+        { name: 'Text files', extensions: ['txt'] },
         { name: 'HTML files', extensions: ['html'] },
         { name: 'All files', extensions: ['*'] },
       ],

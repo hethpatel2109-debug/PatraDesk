@@ -892,6 +892,7 @@ function updateReviewGate() {
     const btnTxt = document.getElementById('btn-download');
     const btnDocx = document.getElementById('btn-download-docx');
     const btnPrint = document.getElementById('print-btn');
+    const btnSaveFile = document.getElementById('btn-save-file');
 
     if (!gate || !checkbox || !btnTxt) return;
 
@@ -902,7 +903,7 @@ function updateReviewGate() {
     isReviewed = checked;
 
     // Enable export buttons only when reviewed
-    [btnTxt, btnDocx, btnPrint].forEach(b => {
+    [btnTxt, btnDocx, btnPrint, btnSaveFile].forEach(b => {
         if (b) b.disabled = !checked || !hasTemplate;
     });
 
@@ -1162,6 +1163,53 @@ function exportDraftsToJson() {
 const btnDocx = document.getElementById('btn-download-docx');
 if (btnDocx) {
     btnDocx.addEventListener('click', downloadDocx);
+}
+
+// --- Save Draft as File (desktop file-system option via Electron) ---
+// Saves the previewed document as a .txt file to a location the user picks.
+// Works both in Electron (window.electronAPI.saveFile) and as a browser fallback (download).
+const btnSaveFile = document.getElementById('btn-save-file');
+function saveDraftAsFile() {
+    if (!activeTemplate || !isReviewed) {
+        alert('પહેલા દસ્તાવેજ પસંદ કરો અને તપાસો!');
+        return;
+    }
+    const content = docPreview.textContent;
+    if (!content || content.trim() === '') {
+        alert('દસ્તાવેજ ખાલી છે. કેટલાક માહિતી ભરો.');
+        return;
+    }
+    const safeTitle = activeTemplate.title.replace(/[^a-zA-Z0-9]/g, '_');
+    const filename = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.txt`;
+
+    if (window.electronAPI && typeof window.electronAPI.saveFile === 'function') {
+        // Desktop (Electron): let the user pick a folder and write a real file
+        window.electronAPI.saveFile(content, filename).then(result => {
+            if (result.success) {
+                alert('દસ્તાવેજ ફાઈલમાં સેવ થઈ ગયો છે: ' + (result.filePath || filename));
+            } else if (result.error === 'Save cancelled by user') {
+                // User cancelled — not an error, just do nothing
+            } else {
+                alert('ફાઈલ સેવ કરવામાં ભૂલ: ' + (result.error || 'અજાણી ભૂલ'));
+            }
+        }).catch(err => {
+            alert('ફાઈલ સેવ કરવામાં ભૂલ: ' + err.message);
+        });
+    } else {
+        // Browser fallback: download as a file (Electron not available)
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+}
+if (btnSaveFile) {
+    btnSaveFile.addEventListener('click', saveDraftAsFile);
 }
 
 const btnExport = document.getElementById('btn-export-json');
