@@ -1,0 +1,23 @@
+{
+  "name": "patradesk",
+  "version": "1.0.0",
+  "description": "Offline-first Gujarati government document drafting desktop app",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "productName": "PatraDesk",
+    "files": ["src/**"],
+    "asar": false,
+    "win": {
+      "target": ["nsis"]
+    }
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  }
+}

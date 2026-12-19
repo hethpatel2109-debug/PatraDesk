@@ -679,10 +679,34 @@ function updatePreview() {
 }
 
 // --- Print ---
+let isPrinting = false;
+
+// Hide UI chrome (review gate + export toolbar) while printing so only
+// the document prints. Restore visibility after printing finishes.
+window.addEventListener('beforeprint', () => {
+    isPrinting = true;
+    const gate = document.getElementById('review-gate');
+    const toolbar = document.getElementById('export-toolbar');
+    if (gate) gate.style.display = 'none';
+    if (toolbar) toolbar.style.display = 'none';
+});
+
+window.addEventListener('afterprint', () => {
+    isPrinting = false;
+    const toolbar = document.getElementById('export-toolbar');
+    if (toolbar) toolbar.style.display = 'flex';
+    // Restore review gate visibility per its normal logic (template + review state)
+    updateReviewGate();
+});
+
 if (printBtn) {
     printBtn.addEventListener('click', () => {
         if (!activeTemplate) {
             alert('પહેલા દસ્તાવેજ પસંદ કરો!');
+            return;
+        }
+        if (!isReviewed) {
+            alert('એક્સપોર્ટ કરવા પહેલા દસ્તાવેજ તપાસો (પરીક્ષણ બોક્સ ટૉપ કરો).\n(Please review the document before exporting PDF.)');
             return;
         }
         window.print();
