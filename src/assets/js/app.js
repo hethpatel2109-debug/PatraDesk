@@ -314,6 +314,208 @@ const templates = {
 અરજદારની સહી:
 [applicant_name]
 [residential_address]`
+    },
+    income_certificate: {
+        id: 'income_certificate',
+        title: "આવક પ્રમાણપત્ર (Income Certificate)",
+        fields: [
+            { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "father_name", label: "પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "age", label: "ઉંમર", placeholder: "વર્ષમાં" },
+            { id: "occupation", label: "વ્યવસાય", placeholder: "દા.ત. નોકરી, ખેતી, વ્યવસાય" },
+            { id: "address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "village", label: "ગામ", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લો", placeholder: "જિલ્લાનું નામ" },
+            { id: "annual_income", label: "વાર્ષિક આવક", placeholder: "રૂપિયામાં વાર્ષિક આવક" },
+            { id: "income_source", label: "આવકનું સ્રોત", placeholder: "દા.ત. ખેતી, નોકરી, વેપાર" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામ પંચાયતનું નામ" }
+        ],
+        template: `પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[gram_panchayat] ગ્રામ પંચાયત,
+
+વિષય: આવક પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું છે કે, મારું નામ [applicant_name] છે. મારા પિતાનું નામ [father_name] છે. મારી ઉંમર [age] વર્ષ છે. મારો વ્યવસાય [occupation] છે.
+
+મારું સરનામું: [address], ગામ: [village], તાલુકો: [taluka], જિલ્લો: [district].
+
+મારી વાર્ષિક આવક [annual_income] રૂપિયા છે, જેનું સ્રોત [income_source] છે.
+
+આથી, હું વિનંતી કરું છું કે મને આવક પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સ્થળ: [gram_panchayat]
+તારીખ: [application_date]
+
+અરજદારની સહી:
+[applicant_name]`
+    },
+    caste_certificate: {
+        id: 'caste_certificate',
+        title: "જાતિ પ્રમાણપત્ર (Caste Certificate)",
+        fields: [
+            { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "father_name", label: "પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "age", label: "ઉંમર", placeholder: "વર્ષમાં" },
+            { id: "caste", label: "જાતિ", placeholder: "દા.ત. બ્રાહ્મણ, ક્ષત્રિય, વૈશ્ય, શૂદ્ર વગેરે" },
+            { id: "sub_caste", label: "ઉપજાતિ", placeholder: "ઉપજાતિનું નામ" },
+            { id: "address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "village", label: "ગામ", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લો", placeholder: "જિલ્લાનું નામ" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "supporting_docs", label: "સમર્થિત દસ્તાવેજો", placeholder: "જાતિ પ્રમાણપત્ર, રેશન કાર્ડ, આધાર કાર્ડ વગેરે" },
+            { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામ પંચાયતનું નામ" }
+        ],
+        template: `પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[gram_panchayat] ગ્રામ પંચાયત,
+
+વિષય: જાતિ પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું છે કે, મારું નામ [applicant_name] છે. મારા પિતાનું નામ [father_name] છે. મારી ઉંમર [age] વર્ષ છે. મારી જાતિ [caste] અને ઉપજાતિ [sub_caste] છે.
+
+મારું સરનામું: [address], ગામ: [village], તાલુકો: [taluka], જિલ્લો: [district].
+
+આથી, હું વિનંતી કરું છું કે મને જાતિ પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સમર્થિત દસ્તાવેજો: [supporting_docs]
+
+સ્થળ: [gram_panchayat]
+તારીખ: [application_date]
+
+અરજદારની સહી:
+[applicant_name]`
+    },
+    domicile_certificate: {
+        id: 'domicile_certificate',
+        title: "નિવાસી પ્રમાણપત્ર (Domicile Certificate)",
+        fields: [
+            { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "father_name", label: "પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "age", label: "ઉંમર", placeholder: "વર્ષમાં" },
+            { id: "address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "village", label: "ગામ", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લો", placeholder: "જિલ્લાનું નામ" },
+            { id: "period_of_residence", label: "રહેણાંકનો સમયગાળો", placeholder: "દા.ત. 10 વર્ષથી વધુ" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "supporting_docs", label: "સમર્થિત દસ્તાવેજો", placeholder: "રેશન કાર્ડ, આધાર કાર્ડ, વોટર ID વગેરે" },
+            { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામ પંચાયતનું નામ" }
+        ],
+        template: `પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[gram_panchayat] ગ્રામ પંચાયત,
+
+વિષય: નિવાસી પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું છે કે, મારું નામ [applicant_name] છે. મારા પિતાનું નામ [father_name] છે. મારી ઉંમર [age] વર્ષ છે.
+
+હું છેલ્લા [period_of_residence] થી [address], ગામ: [village], તાલુકો: [taluka], જિલ્લો: [district] માં રહેઉં છું.
+
+આથી, હું વિનંતી કરું છું કે મને નિવાસી પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સમર્થિત દસ્તાવેજો: [supporting_docs]
+
+સ્થળ: [gram_panchayat]
+તારીખ: [application_date]
+
+અરજદારની સહી:
+[applicant_name]`
+    },
+    death_certificate: {
+        id: 'death_certificate',
+        title: "મૃત્યુ પ્રમાણપત્ર અરજી (Death Certificate Application)",
+        fields: [
+            { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "deceased_name", label: "મૃત્યુ પામેલ વ્યક્તિનું નામ", placeholder: "મૃત્યુ પામેલ વ્યક્તિનું નામ" },
+            { id: "date_of_death", label: "મૃત્યુ તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "place_of_death", label: "મૃત્યુનું સ્થળ", placeholder: "ગામ/હોસ્પિટલનું નામ" },
+            { id: "father_name", label: "મૃત્યુ પામેલ વ્યક્તિના પિતાનું નામ", placeholder: "પિતાનું નામ" },
+            { id: "relationship", label: "અરજદાર અને મૃત્યુ પામેલ વ્યક્તિ વચ્ચેનો સંબંધ", placeholder: "દા.ત. પુત્ર, પુત્રી, પતિ, પત્ની" },
+            { id: "address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "village", label: "ગામ", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લો", placeholder: "જિલ્લાનું નામ" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "supporting_docs", label: "સમર્થિત દસ્તાવેજો", placeholder: "હોસ્પિટલ મૃત્યુ પ્રમાણપત્ર, આધાર કાર્ડ, રેશન કાર્ડ વગેરે" },
+            { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામ પંચાયતનું નામ" }
+        ],
+        template: `પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[gram_panchayat] ગ્રામ પંચાયત,
+
+વિષય: મૃત્યુ પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું છે કે, મારું નામ [applicant_name] છે. [deceased_name] નું મૃત્યુ [date_of_death] ના રોજ [place_of_death] ખાતે થયું હતું.
+
+મૃત્યુ પામેલ વ્યક્તિના પિતાનું નામ: [father_name]
+અરજદાર અને મૃત્યુ પામેલ વ્યક્તિ વચ્ચેનો સંબંધ: [relationship]
+
+મારું સરનામું: [address], ગામ: [village], તાલુકો: [taluka], જિલ્લો: [district].
+
+આથી, હું વિનંતી કરું છું કે મને મૃત્યુ પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સમર્થિત દસ્તાવેજો: [supporting_docs]
+
+સ્થળ: [gram_panchayat]
+તારીખ: [application_date]
+
+અરજદારની સહી:
+[applicant_name]`
+    },
+    legal_heir_certificate: {
+        id: 'legal_heir_certificate',
+        title: "ઉત્તરાધિકારી પ્રમાણપત્ર (Legal Heir Certificate)",
+        fields: [
+            { id: "applicant_name", label: "અરજદારનું નામ", placeholder: "પૂરું નામ" },
+            { id: "deceased_name", label: "મૃત્યુ પામેલ વ્યક્તિનું નામ", placeholder: "મૃત્યુ પામેલ વ્યક્તિનું નામ" },
+            { id: "date_of_death", label: "મૃત્યુ તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "relationship", label: "અરજદાર અને મૃત્યુ પામેલ વ્યક્તિ વચ્ચેનો સંબંધ", placeholder: "દા.ત. પુત્ર, પુત્રી, પતિ, પત્ની" },
+            { id: "address", label: "સરનામું", placeholder: "પૂરું સરનામું" },
+            { id: "village", label: "ગામ", placeholder: "ગામનું નામ" },
+            { id: "taluka", label: "તાલુકો", placeholder: "તાલુકાનું નામ" },
+            { id: "district", label: "જિલ્લો", placeholder: "જિલ્લાનું નામ" },
+            { id: "heirs_details", label: "અન્ય ઉત્તરાધિકારીઓની વિગતો", placeholder: "નામ, ઉંમર, સંબંધ વગેરે" },
+            { id: "application_date", label: "આવેદન તારીખ", placeholder: "DD/MM/YYYY" },
+            { id: "supporting_docs", label: "સમર્થિત દસ્તાવેજો", placeholder: "મૃત્યુ પ્રમાણપત્ર, રેશન કાર્ડ, આધાર કાર્ડ વગેરે" },
+            { id: "gram_panchayat", label: "ગ્રામ પંચાયતનું નામ", placeholder: "ગામ પંચાયતનું નામ" }
+        ],
+        template: `પ્રતિ,
+તલાટી કમ મંત્રી સાહેબ,
+[gram_panchayat] ગ્રામ પંચાયત,
+
+વિષય: ઉત્તરાધિકારી પ્રમાણપત્ર મેળવવા બાબત.
+
+માનનીય સાહેબ,
+
+સવિનય જણાવવાનું છે કે, મારું નામ [applicant_name] છે. [deceased_name] નું મૃત્યુ [date_of_death] ના રોજ થયું હતું.
+
+અરજદાર અને મૃત્યુ પામેલ વ્યક્તિ વચ્ચેનો સંબંધ: [relationship]
+
+મારું સરનામું: [address], ગામ: [village], તાલુકો: [taluka], જિલ્લો: [district].
+
+અન્ય ઉત્તરાધિકારીઓની વિગતો: [heirs_details]
+
+આથી, હું વિનંતી કરું છું કે મને ઉત્તરાધિકારી પ્રમાણપત્ર આપવા મહેરબાની કરશો.
+
+સમર્થિત દસ્તાવેજો: [supporting_docs]
+
+સ્થળ: [gram_panchayat]
+તારીખ: [application_date]
+
+અરજદારની સહી:
+[applicant_name]`
     }
 };
 
