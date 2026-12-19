@@ -1,18 +1,43 @@
 /**
- * PatraDesk Phase 2: Drafting Engine + Local Storage
- * Features: Template drafting, live preview, auto-save drafts, drafts list, download
+ * PatraDesk Phase 3: Drafting Engine + Local Storage + Professional Output
+ * Features: Template drafting, live preview, auto-save drafts, drafts list,
+ *           review gate (human review before export), DOCX export
  */
 
 // --- Storage Keys ---
 const STORAGE_KEY = 'patradesk_drafts';
 
+// --- Review Gate State ---
+let isReviewed = false;
+
+// --- Auto-save State ---
+let currentDraftId = null; // Track the current draft being edited to avoid duplicates
+
+// --- Template Approval Metadata ---
+// Every template must carry an approval stamp (who approved it and when).
+// Templates without approval are hidden from the library (governance rule).
+const templateApproval = {
+    general_affidavit: {
+        approved_by: "Founder's brother (drafting partner)",
+        approved_on: '2026-12-15',
+        source_sample: 'documents/templates/affidavits/general_affidavit.txt'
+    },
+    birth_certificate: {
+        approved_by: 'Founder\'s brother (drafting partner)',
+        approved_on: '2026-12-15',
+        source_sample: 'documents/templates/applications/birth_certificate.txt'
+    }
+};
+
 // --- Helpers ---
 function getDrafts() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+        const drafts = raw ? JSON.parse(raw) : [];
+        console.log('[Storage] getDrafts:', drafts.length, 'drafts', drafts.map(d => d.id));
+        return drafts;
     } catch (e) {
-        console.error('Failed to read drafts', e);
+        console.error('[Storage] Failed to read drafts', e);
         return [];
     }
 }
@@ -20,8 +45,9 @@ function getDrafts() {
 function saveDrafts(drafts) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(drafts));
+        console.log('[Storage] saveDrafts: saved', drafts.length, 'drafts');
     } catch (e) {
-        console.error('Failed to save drafts', e);
+        console.error('[Storage] Failed to save drafts', e);
         alert('સંગ્રહ કરી શકાયું નહીં. બ્રાઉઝર સ્ટોરેજ સંપૂર્ણ હોઈ શકે છે.');
     }
 }
@@ -30,12 +56,27 @@ function addDraft(draft) {
     const drafts = getDrafts();
     drafts.unshift(draft);
     saveDrafts(drafts);
+    console.log('[Storage] addDraft: added draft', draft.id, 'total:', drafts.length);
+    return drafts;
+}
+
+function updateDraft(id, updatedFields) {
+    const drafts = getDrafts();
+    const idx = drafts.findIndex(d => d.id === id);
+    if (idx !== -1) {
+        drafts[idx] = { ...drafts[idx], ...updatedFields };
+        saveDrafts(drafts);
+        console.log('[Storage] updateDraft: updated draft', id);
+    } else {
+        console.warn('[Storage] updateDraft: draft not found', id);
+    }
     return drafts;
 }
 
 function deleteDraft(id) {
     const drafts = getDrafts().filter(d => d.id !== id);
     saveDrafts(drafts);
+    console.log('[Storage] deleteDraft: deleted', id, 'remaining:', drafts.length);
     return drafts;
 }
 
@@ -133,14 +174,17 @@ const btnLoadDraft = document.getElementById('btn-load-draft');
 if (templateSelect) {
     templateSelect.addEventListener('change', (e) => {
         const val = e.target.value;
+        console.log('Template selected:', val, templates[val]);
         if (!val) {
             formFields.innerHTML = '<p class="placeholder-text">કૃપા કરીને ઉપરથી એક નમૂનો પસંદ કરો.</p>';
             docPreview.innerHTML = '<div class="empty-preview">દસ્તાવેજ અહીં દેખાશે</div>';
             activeTemplate = null;
+            currentDraftId = null; // Reset draft tracking on template change
             return;
         }
 
         activeTemplate = templates[val];
+        currentDraftId = null; // Reset draft tracking for new template
         renderForm(activeTemplate);
         updatePreview();
     });
@@ -148,6 +192,14 @@ if (templateSelect) {
 
 // --- Render Form Fields ---
 function renderForm(templateData) {
+    if (!formFields) {
+        console.error('form-fields element not found');
+        return;
+    }
+    if (!templateData || !templateData.fields) {
+        formFields.innerHTML = '<p class="placeholder-text">વૈધ નમૂનો પસંદ કરો.</p>';
+        return;
+    }
     formFields.innerHTML = '';
     templateData.fields.forEach((field, index) => {
         const div = document.createElement('div');
@@ -165,6 +217,7 @@ function renderForm(templateData) {
 
         // Auto-save + live preview as user types
         input.addEventListener('input', () => {
+            console.log('Attached listener to:', field.id);
             updatePreview();
             scheduleAutoSave();
         });
@@ -185,19 +238,30 @@ function scheduleAutoSave() {
             const input = document.getElementById(`input-${field.id}`);
             fields[field.id] = input ? input.value : '';
         });
-        const draft = {
-            id: Date.now().toString(),
-            templateId: activeTemplate.id,
-            title: activeTemplate.title,
-            fields: fields,
-            createdAt: new Date().toISOString()
-        };
-        addDraft(draft);
+
+        if (currentDraftId) {
+            // Update existing draft
+            updateDraft(currentDraftId, { fields, updatedAt: new Date().toISOString() });
+            console.log('[AutoSave] Updated draft:', currentDraftId);
+        } else {
+            // Create new draft
+            const draft = {
+                id: Date.now().toString(),
+                templateId: activeTemplate.id,
+                title: activeTemplate.title,
+                fields: fields,
+                createdAt: new Date().toISOString()
+            };
+            addDraft(draft);
+            currentDraftId = draft.id;
+            console.log('[AutoSave] Created new draft:', draft.id);
+        }
     }, 2000); // auto-save after 2 seconds of inactivity
 }
 
 // --- Update Live Preview ---
 function updatePreview() {
+    console.log('updatePreview called, activeTemplate:', activeTemplate?.id);
     if (!activeTemplate) return;
 
     let content = activeTemplate.template;
@@ -206,12 +270,14 @@ function updatePreview() {
     activeTemplate.fields.forEach(field => {
         const input = document.getElementById(`input-${field.id}`);
         const value = (input && input.value) ? input.value : `[${field.label}]`;
-        // Escape special characters for regex and match literal [id]
-        const escapedId = field.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        content = content.replace(new RegExp('\\[' + escapedId + '\\]', 'g'), value);
+        // Use split/join instead of regex to avoid escaping issues
+        // Template uses [field_id] format, so construct exact placeholder
+        const placeholder = '[' + field.id + ']';
+        content = content.split(placeholder).join(value);
     });
 
-    content = content.replace(/\[date\]/g, today);
+    // Replace [date] placeholder with today's date in Gujarati locale
+    content = content.split('[date]').join(today);
     docPreview.textContent = content;
 }
 
@@ -261,16 +327,23 @@ if (btnSaveDraft) {
             fields[field.id] = input ? input.value : '';
         });
 
-        const draft = {
-            id: Date.now().toString(),
-            templateId: activeTemplate.id,
-            title: activeTemplate.title,
-            fields: fields,
-            createdAt: new Date().toISOString()
-        };
-
-        addDraft(draft);
-        alert('દસ્તાવેજ સેવ થઈ ગયો છે!');
+        if (currentDraftId) {
+            // Update existing draft
+            updateDraft(currentDraftId, { fields, updatedAt: new Date().toISOString() });
+            alert('દસ્તાવેજ અપડેટ થઈ ગયો છે!');
+        } else {
+            // Create new draft
+            const draft = {
+                id: Date.now().toString(),
+                templateId: activeTemplate.id,
+                title: activeTemplate.title,
+                fields: fields,
+                createdAt: new Date().toISOString()
+            };
+            addDraft(draft);
+            currentDraftId = draft.id;
+            alert('દસ્તાવેજ સેવ થઈ ગયો છે!');
+        }
     });
 }
 
@@ -302,14 +375,17 @@ function loadDraft(draft) {
     templateSelect.value = draft.templateId;
     templateSelect.dispatchEvent(new Event('change'));
 
-    // Fill fields after render
-    setTimeout(() => {
+    // Fill fields after render completes - use requestAnimationFrame for reliable timing
+    requestAnimationFrame(() => {
         Object.entries(draft.fields).forEach(([fieldId, value]) => {
             const input = document.getElementById(`input-${fieldId}`);
             if (input) input.value = value;
         });
         updatePreview();
-    }, 100);
+    });
+
+    // Track this draft for auto-save updates
+    currentDraftId = draft.id;
 
     showSection('drafting');
 }
@@ -385,6 +461,254 @@ function renderDraftsList() {
             }
         });
     });
+}
+
+// --- Review Gate: mandatory human review before export ---
+function updateReviewGate() {
+    const gate = document.getElementById('review-gate');
+    const checkbox = document.getElementById('review-checkbox');
+    const hint = document.getElementById('review-hint');
+    const btnTxt = document.getElementById('btn-download');
+    const btnDocx = document.getElementById('btn-download-docx');
+    const btnPrint = document.getElementById('print-btn');
+
+    if (!gate || !checkbox || !btnTxt) return;
+
+    const hasTemplate = !!activeTemplate;
+    gate.style.display = hasTemplate ? 'block' : 'none';
+
+    const checked = checkbox.checked;
+    isReviewed = checked;
+
+    // Enable export buttons only when reviewed
+    [btnTxt, btnDocx, btnPrint].forEach(b => {
+        if (b) b.disabled = !checked || !hasTemplate;
+    });
+
+    hint.textContent = checked
+        ? 'તપાસ પૂર્ણ થઈ છે. હવે ડાઉનલોડ કરો. (Review complete — you may export.)'
+        : 'એક્સપોર્ટ કરવા પહેલા દસ્તાવેજ તપાસો. (Review required before export.)';
+}
+
+if (document.getElementById('review-checkbox')) {
+    document.getElementById('review-checkbox').addEventListener('change', updateReviewGate);
+}
+
+// Also refresh gate whenever template changes or preview updates
+const _updatePreviewOrig = updatePreview;
+updatePreview = function () {
+    _updatePreviewOrig();
+    updateReviewGate();
+};
+
+const _templateSelectChange = templateSelect && templateSelect.onchange;
+if (templateSelect) {
+    templateSelect.addEventListener('change', () => {
+        updateReviewGate();
+    });
+}
+
+// --- DOCX Export (zero-dependency, offline) ---
+// A .docx is a ZIP archive of XML files. We build a minimal one by hand:
+//   [Content_Types].xml, _rels/.rels, word/document.xml, word/_rels/document.xml.rels
+
+function escXml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+function toBytes(str) {
+    return new TextEncoder().encode(str);
+}
+
+function readUint8(buf) { return new Uint8Array(buf); }
+
+// Build a minimal ZIP (stored entries, no compression — readable by Word & LibreOffice)
+function buildZip(files) {
+    // files: [{name, data: Uint8Array}]
+    let offset = 0;
+
+    const entries = files.map(f => {
+        const nameBytes = toBytes(f.name);
+        const data = f.data;
+        const localSig = 0x04034b50;
+        const version = 20;
+        const flag = 0;
+        const method = 0; // stored
+        const time = 0;
+        const date = 0;
+        const crc = crc32(data);
+        const nameLen = nameBytes.length;
+        const extraLen = 0;
+
+        // local file header (30 bytes) - does NOT include file name
+        const local = new ArrayBuffer(30);
+        const lv = new DataView(local);
+        lv.setUint32(0, localSig, true);
+        lv.setUint16(4, version, true);
+        lv.setUint16(6, flag, true);
+        lv.setUint16(8, method, true);
+        lv.setUint16(10, time, true);
+        lv.setUint16(12, date, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.byteLength, true);
+        lv.setUint32(22, data.byteLength, true);
+        lv.setUint16(26, nameLen, true);
+        lv.setUint16(28, extraLen, true);
+
+        // central directory entry
+        const cdh = new ArrayBuffer(46 + nameLen);
+        const cv = new DataView(cdh);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);              // version made by
+        cv.setUint16(6, version, true);         // version needed
+        cv.setUint16(8, flag, true);
+        cv.setUint16(10, method, true);
+        cv.setUint16(12, time, true);
+        cv.setUint16(14, date, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.byteLength, true);
+        cv.setUint32(24, data.byteLength, true);
+        cv.setUint16(28, nameLen, true);
+        cv.setUint16(32, 0, true);              // extra len
+        cv.setUint16(34, 0, true);              // comment len
+        cv.setUint16(36, 0, true);              // disk start
+        cv.setUint16(38, 0, true);              // internal attr
+        cv.setUint32(40, 0x20, true);           // external attr (normal file)
+        cv.setUint32(42, offset, true);         // local header offset
+
+        const entry = {
+            local,
+            nameBytes,
+            data,
+            central: readUint8(cdh)
+        };
+        offset += 30 + nameLen + data.byteLength;
+        return entry;
+    });
+
+    // end of central directory
+    const cdSize = entries.reduce((s, e) => s + 46 + e.nameBytes.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    // concat all: local header + file name + file data for each entry, then central dir + file names, then EOCD
+    const total = entries.reduce((s, e) => s + e.local.byteLength + e.nameBytes.byteLength + e.data.byteLength, 0) + cdSize + 22;
+    const out = new Uint8Array(total);
+    let p = 0;
+    for (const e of entries) {
+        out.set(new Uint8Array(e.local), p); p += e.local.byteLength;   // local header (30 bytes)
+        out.set(e.nameBytes, p); p += e.nameBytes.byteLength;           // file name
+        out.set(e.data, p); p += e.data.byteLength;                     // file data
+    }
+    for (const e of entries) {
+        out.set(e.central, p); p += e.central.byteLength;               // central dir entry (46 + nameLen bytes includes name)
+        out.set(e.nameBytes, p); p += e.nameBytes.byteLength;           // file name in central dir
+    }
+    out.set(readUint8(eocd), p);
+    return out;
+}
+
+// Pre-computed CRC32 table (IEEE) — built once for performance and correctness
+const crc32Table = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let j = 0; j < 8; j++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c;
+    }
+    return table;
+})();
+
+// CRC32 (IEEE) — needed for ZIP local headers
+function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    const table = crc32Table;
+    for (let i = 0; i < bytes.byteLength; i++) {
+        crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildDocx(contentText) {
+    const today = new Date().toLocaleDateString('gu-IN');
+
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+${contentText.split('\n').map(line => `    <w:p>
+      <w:pPr><w:jc w:val="both"/></w:pPr>
+      <w:r><w:rPr><w:rFonts w:ascii="Noto Serif Gujarati" w:hAnsi="Noto Serif Gujarati" w:cs="Noto Serif Gujarati" w:eastAsia="Noto Serif Gujarati"/></w:rPr><w:t xml:space="preserve">${escXml(line)}</w:t></w:r>
+    </w:p>`).join('\n')}
+  </w:body>
+</w:document>`;
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>
+`;
+
+    const files = [
+        { name: '[Content_Types].xml', data: toBytes(contentTypes) },
+        { name: '_rels/.rels', data: toBytes(rels) },
+        { name: 'word/_rels/document.xml.rels', data: toBytes(docRels) },
+        { name: 'word/document.xml', data: toBytes(docXml) }
+    ];
+
+    return buildZip(files);
+}
+
+function downloadDocx() {
+    if (!activeTemplate || !isReviewed) {
+        alert('પહેલા દસ્તાવેજ પસંદ કરો અને તપાસો!');
+        return;
+    }
+    const content = docPreview.textContent;
+    if (!content || content.trim() === '') {
+        alert('દસ્તાવેજ ખાલી છે. કેટલાક માહિતી ભરો.');
+        return;
+    }
+    const zipBytes = buildDocx(content);
+    const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const safeTitle = activeTemplate.title.replace(/[^a-zA-Z0-9]/g, '_');
+    a.download = `${safeTitle}_${new Date().toISOString().slice(0, 10)}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// --- Wire up DOCX download button ---
+if (document.getElementById('btn-download-docx')) {
+    document.getElementById('btn-download-docx').addEventListener('click', downloadDocx);
 }
 
 // --- Initialize ---
